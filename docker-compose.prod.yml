@@ -1,0 +1,34 @@
+services:
+  frontend:
+    ports: !reset []
+
+  backend:
+    environment:
+      APP_URL: https://${DOMAIN}
+
+  scheduler:
+    environment:
+      APP_URL: https://${DOMAIN}
+
+  db:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Ustaw DOMAIN w pliku .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
+volumes:
+  caddy_data:
+  caddy_config:
